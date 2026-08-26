@@ -1,0 +1,21 @@
+# 비밀
+.env
+
+# 검체 — 절대 커밋 금지
+samples/
+*.exe
+*.dll
+*.bin
+*.dat
+*.zip
+
+# 출력물
+reports/*
+!reports/.gitkeep
+
+# 파이썬
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/

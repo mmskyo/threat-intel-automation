@@ -1,0 +1,13 @@
+# 정적 분석
+pefile>=2023.2.7
+yara-python>=4.5.0
+
+# 위협 인텔 / HTTP
+requests>=2.31.0
+
+# AI (LLM)
+anthropic>=0.39.0
+
+# 유틸
+python-dotenv>=1.0.0
+rich>=13.7.0
