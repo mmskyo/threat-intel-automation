@@ -8,7 +8,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from .context import AnalysisContext
-from .static_analysis import hashes, pe_parser, strings_extractor, yara_scan
+from .static_analysis import hashes, heuristics, pe_parser, strings_extractor, yara_scan
 
 
 def run_static(sample_path: str | Path) -> AnalysisContext:
@@ -32,20 +32,39 @@ def run_static(sample_path: str | Path) -> AnalysisContext:
     return ctx
 
 
-def run_full(sample_path: str | Path) -> AnalysisContext:
-    """전체 파이프라인. Phase가 진행되면 아래 단계를 하나씩 활성화."""
+def run_full(
+    sample_path: str | Path,
+    sandbox_report: str | Path | None = None,
+    use_intel: bool = True,
+    use_ai: bool = True,
+) -> AnalysisContext:
+    """전체 파이프라인.
+
+    각 외부 의존 단계(인텔/AI)는 키가 없으면 내부에서 안전하게 skip 되므로,
+    키 없이 호출해도 정적 분석 + 규칙 기반 판정까지는 항상 나옵니다.
+
+    sandbox_report: 샌드박스 behavior 리포트(JSON) 경로. 주면 동적 분석 병합.
+    """
     ctx = run_static(sample_path)
 
-    # --- Phase 2: 위협 인텔 ---
-    # from .threat_intel import virustotal
-    # ctx.intel["virustotal"] = virustotal.lookup_hash(ctx.input["sha256"])
-
     # --- Phase 4: 동적 분석 리포트 병합 (있을 때) ---
-    # from .dynamic_analysis import report_ingest
-    # ctx.dynamic = report_ingest.ingest("path/to/sandbox_report.json")
+    if sandbox_report:
+        from .dynamic_analysis import report_ingest
+        ctx.dynamic = report_ingest.ingest(sandbox_report)
+        for kind in ("ips", "domains", "urls"):
+            ctx.add_iocs(kind, ctx.dynamic.get("network", {}).get(kind, []) or [])
 
-    # --- Phase 3: AI 분석 ---
-    # from .ai import analyzer
-    # ctx.ai = analyzer.analyze(ctx.to_dict())
+    # --- Phase 2: 위협 인텔 (키 없으면 skip) ---
+    if use_intel:
+        from .threat_intel import virustotal
+        ctx.intel["virustotal"] = virustotal.lookup_hash(ctx.input["sha256"])
+
+    # --- Phase 1.5: 규칙 기반 1차 판정 (항상 실행, 키 불필요) ---
+    ctx.heuristics = heuristics.evaluate(ctx.to_dict())
+
+    # --- Phase 3: AI 분석 (키 없으면 skip) ---
+    if use_ai:
+        from .ai import analyzer
+        ctx.ai = analyzer.analyze(ctx.to_dict())
 
     return ctx

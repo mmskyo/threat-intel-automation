@@ -11,3 +11,6 @@ anthropic>=0.39.0
 # 유틸
 python-dotenv>=1.0.0
 rich>=13.7.0
+
+# 테스트 (개발용)
+pytest>=8.0.0

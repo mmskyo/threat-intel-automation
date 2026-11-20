@@ -13,6 +13,9 @@ samples/
 reports/*
 !reports/.gitkeep
 
+# AI 감사 로그 (프롬프트/응답 — 민감할 수 있음)
+logs/
+
 # 파이썬
 __pycache__/
 *.pyc

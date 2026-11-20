@@ -38,10 +38,17 @@ def parse_pe(path: str | Path) -> dict:
         for s in pe.sections
     ]
 
+    # imphash: 임포트 테이블 해시 — 변종/패밀리 클러스터링의 기본 지표
+    try:
+        imphash = pe.get_imphash() or None
+    except Exception:
+        imphash = None
+
     return {
         "is_pe": True,
         "machine": hex(pe.FILE_HEADER.Machine),
         "timestamp": pe.FILE_HEADER.TimeDateStamp,
+        "imphash": imphash,
         "sections": sections,
         "imports": imports[:300],
         "import_count": len(imports),

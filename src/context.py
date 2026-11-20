@@ -18,6 +18,7 @@ class AnalysisContext:
         default_factory=lambda: {"ips": [], "domains": [], "urls": [], "hashes": []}
     )
     intel: dict[str, Any] = field(default_factory=dict)
+    heuristics: dict[str, Any] = field(default_factory=dict)
     ai: dict[str, Any] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:

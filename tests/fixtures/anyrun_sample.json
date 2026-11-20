@@ -1,0 +1,41 @@
+{
+  "analysis": {
+    "uuid": "example-0000-0000-0000-000000000000",
+    "scores": {
+      "verdict": {
+        "threatLevelText": "malicious",
+        "score": 100
+      }
+    },
+    "processes": [
+      {
+        "pid": 1234,
+        "process_name": "sample.exe",
+        "command_line": "sample.exe /run",
+        "parent_pid": 1000
+      },
+      {
+        "pid": 1256,
+        "process_name": "powershell.exe",
+        "command_line": "powershell -enc ...",
+        "parent_pid": 1234
+      }
+    ],
+    "network": {
+      "connections": [
+        {"ip": "45.77.12.34", "port": 443, "protocol": "tcp"}
+      ],
+      "dns": [
+        {"domain": "c2.evilhost.ru", "ips": ["45.77.12.34"]}
+      ],
+      "http": [
+        {"url": "http://c2.evilhost.ru/gate.php", "method": "POST"}
+      ]
+    },
+    "modified": {
+      "files": [
+        {"path": "C:\\Users\\victim\\AppData\\Roaming\\payload.bin"}
+      ]
+    }
+  }
+}
